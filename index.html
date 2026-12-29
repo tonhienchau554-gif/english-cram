@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英语期末速背</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#202c40;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:850px;margin:auto;padding:22px 16px 50px}h1{font-size:28px;margin:0}h2{font-size:22px;margin:0 0 10px}p{margin:7px 0}.muted{color:#59667a;font-size:14px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}button{font:inherit;cursor:pointer;border:1px solid #c9d2e1;border-radius:11px;background:white;color:#27364d;padding:9px 15px}
+button:hover{background:#e9efff}button:focus-visible,input:focus-visible{outline:3px solid #7899ff;outline-offset:2px}
+button.active,.primary{background:#315acb;color:white;border-color:#315acb}.panel{background:white;border:1px solid #dbe1ec;border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 3px 12px #2436570a}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stats span{background:#e5eafa;border-radius:9px;padding:5px 10px;font-size:14px}
+.track{height:8px;background:#dbe2f1;border-radius:10px;overflow:hidden;margin-top:12px}.bar{height:100%;background:#315acb;transition:width .2s}
+.card{min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;background:#f7f9ff;border:1px solid #dbe3f7;border-radius:15px;padding:20px;margin:14px 0}
+.word{font-size:clamp(25px,5vw,38px);font-weight:700;overflow-wrap:anywhere}.meaning{font-size:23px;color:#254fae}.hint{color:#586780;font-size:15px}
+input[type=text]{font:inherit;width:100%;border:1px solid #aebbd0;border-radius:10px;padding:11px 13px}
+.good{color:#176b43}.bad{color:#a52b36}.feedback{font-weight:600;min-height:28px}.options{display:grid;gap:8px;margin:12px 0}.options button{text-align:left}.options .correct{background:#dff5e8;border-color:#47966a;color:#155b36}.options .wrong{background:#fde4e6;border-color:#c86670;color:#8a2530}
+.tag{font-size:13px;background:#edf1fa;padding:3px 9px;border-radius:20px;color:#435579}.sentence{font-size:19px}.hidden{display:none!important}
+@media(max-width:500px){main{padding:14px 10px}.panel{padding:15px}button{padding:8px 11px}}
+</style>
+</head>
+<body><main>
+<h1>英语期末速背</h1><p class="muted">离线练习 · 单词、词组、翻译、阅读</p>
+<div class="panel"><div class="stats" id="stats"></div><div class="track"><div class="bar" id="bar"></div></div></div>
+<nav id="nav"></nav><section class="panel" id="screen"></section>
+<div class="actions"><button id="reset">清除学习记录</button></div>
+<p class="muted">记录保存在当前浏览器中。更换浏览器或清除浏览器数据后，记录可能丢失。</p>
+</main>
+<script>
+const data={"vocab": [{"en": "excursion", "zh": "远足；短途旅行", "tip": "a short trip for fun"}, {"en": "lingo", "zh": "方言；用语", "tip": "the language used in a place"}, {"en": "employment", "zh": "受雇；就业", "tip": "the state of having a job"}, {"en": "wanderlust", "zh": "强烈的旅行欲", "tip": "a strong wish to travel"}, {"en": "household", "zh": "家庭；一家人", "tip": "people living in one house"}, {"en": "breed", "zh": "类型；种类", "tip": "a particular type"}, {"en": "option", "zh": "选择；选择权", "tip": "a choice"}, {"en": "identity", "zh": "身份", "tip": "who a person is"}, {"en": "obligation", "zh": "义务；责任", "tip": "something you must do"}, {"en": "adolescence", "zh": "青春期", "tip": "the time between childhood and adulthood"}, {"en": "mate", "zh": "同伴；朋友", "tip": "a friend"}, {"en": "internship", "zh": "实习岗位", "tip": "a short job to gain experience"}, {"en": "parenthood", "zh": "父母身份", "tip": "the state of being a parent"}, {"en": "anxiety", "zh": "焦虑；忧虑", "tip": "a feeling of worry"}, {"en": "appetite", "zh": "食欲；强烈欲望", "tip": "a strong desire for something"}, {"en": "barely", "zh": "几乎不", "tip": "hardly"}, {"en": "financially", "zh": "在财务上", "tip": "in terms of money"}, {"en": "awkward", "zh": "笨拙的；尴尬的", "tip": "not graceful or comfortable"}, {"en": "solo", "zh": "单独的", "tip": "done alone"}, {"en": "extreme", "zh": "极端的", "tip": "far from normal"}, {"en": "prominent", "zh": "突出的；重要的", "tip": "important or easy to notice"}, {"en": "occasional", "zh": "偶尔的", "tip": "happening sometimes"}, {"en": "apparent", "zh": "明显的", "tip": "clear and obvious"}, {"en": "equivalent", "zh": "相等的；对等的", "tip": "equal in value or meaning"}, {"en": "sole", "zh": "唯一的", "tip": "only"}, {"en": "positive", "zh": "好的；积极的", "tip": "good or useful"}, {"en": "independent", "zh": "独立的", "tip": "free from others’ control"}, {"en": "emerging", "zh": "新兴的", "tip": "just beginning to develop"}, {"en": "typical", "zh": "典型的", "tip": "having the usual qualities"}, {"en": "optimistic", "zh": "乐观的", "tip": "hopeful about the future"}, {"en": "financial", "zh": "财务的", "tip": "about money"}, {"en": "fascinating", "zh": "迷人的", "tip": "very interesting"}, {"en": "delicate", "zh": "微妙的；难处理的", "tip": "needing careful handling"}, {"en": "relieved", "zh": "宽慰的", "tip": "happy that a worry is gone"}, {"en": "stable", "zh": "稳定的", "tip": "firm or not changing"}, {"en": "trade", "zh": "交换", "tip": "exchange"}, {"en": "capture", "zh": "拍摄；记录", "tip": "record in a photo or film"}, {"en": "embrace", "zh": "欣然接受", "tip": "accept gladly"}, {"en": "surround", "zh": "围绕；与…相关", "tip": "be all around or closely linked to"}, {"en": "skew", "zh": "使偏离；产生不良影响", "tip": "affect in the wrong way"}, {"en": "juggle", "zh": "兼顾", "tip": "deal with several things at once"}, {"en": "repay", "zh": "报答；偿还", "tip": "pay back or return a favor"}, {"en": "honour", "zh": "信守；履行", "tip": "keep a promise or agreement"}, {"en": "incense", "zh": "激怒", "tip": "make very angry"}, {"en": "maintain", "zh": "保持；维持", "tip": "keep in the same state"}, {"en": "adopt", "zh": "采用；收养", "tip": "take up or take as a child"}, {"en": "dine", "zh": "用餐", "tip": "have a meal"}, {"en": "exceed", "zh": "超过", "tip": "go beyond"}, {"en": "identify", "zh": "认出；确认", "tip": "recognize"}, {"en": "text", "zh": "发短信", "tip": "send a text message"}, {"en": "anticipate", "zh": "预期；期待", "tip": "expect"}, {"en": "ease", "zh": "减轻；缓和", "tip": "make less painful or difficult"}, {"en": "alongside", "zh": "在…旁边；与…一起", "tip": "next to or together with"}], "phrases": [{"en": "in the form of", "zh": "以…形式", "example": "It was not long before help arrived in the form of ten police officers."}, {"en": "settle down", "zh": "安定下来；成家", "example": "I am wondering when Tom is going to settle down and get married."}, {"en": "ran through", "zh": "掠过", "example": "A chill ran through me when I heard the terrible news."}, {"en": "but then", "zh": "不过", "example": "True, Linda makes almost no typing errors, but then she’s very slow."}, {"en": "for once", "zh": "难得一次", "example": "Michael was always late for class, but that day he, for once, came much earlier than usual."}, {"en": "obsessed with", "zh": "痴迷于", "example": "They have assigned me the role of a heartless financier, who is obsessed with money, wealth, and luxury."}, {"en": "striking a balance", "zh": "取得平衡", "example": "More and more people now understand the importance of striking a balance between work and family."}, {"en": "wash up", "zh": "洗碗", "example": "Lots of people enjoy cooking yet hate to wash up."}, {"en": "in response to", "zh": "回应", "example": "The new product was developed in response to customer demand."}, {"en": "fell short of", "zh": "未达到", "example": "It seemed that the employment opportunities available fell short of what people hoped for that year."}, {"en": "equal to", "zh": "等于", "example": "The company had $2.1 billion in net cash at the end of last year, equal to about 51% of its market value."}, {"en": "heading for trouble", "zh": "将有麻烦", "example": "Peter and Jane begin to feel more like roommates rather than a couple. It might be a sign that their marriage is heading for trouble."}, {"en": "carve out", "zh": "开创", "example": "Instead of following the career path designed by his parents, he managed to carve out a successful photographic career for himself."}, {"en": "put aside", "zh": "放下", "example": "In my view, Jeff must put aside his pride and apologize to his wife and children."}, {"en": "above all", "zh": "最重要的是", "example": "If we served more soft drinks, there would be fewer hangovers and, above all, fewer drink- driving accidents."}, {"en": "drifted along aimlessly", "zh": "漫无目的地游荡", "example": "John drifted along aimlessly after graduating from college, saying that he wanted to figure out what he wanted to do with his life."}, {"en": "prior to", "zh": "在…之前", "example": "Please call me prior to the meeting."}, {"en": "in total", "zh": "总共", "example": "We spent fifty dollars in total."}, {"en": "meet up", "zh": "相聚", "example": "Let us meet up after class."}, {"en": "kind of", "zh": "有点", "example": "I feel kind of tired today."}, {"en": "in the eyes of", "zh": "在…看来", "example": "She is a hero in the eyes of her family."}, {"en": "leaving behind", "zh": "留下", "example": "He left the room, leaving behind his bag."}, {"en": "work out", "zh": "解决", "example": "Can you work out the answer?"}, {"en": "visa", "zh": "签证", "example": "I need a visa to travel abroad."}, {"en": "suck", "zh": "吸", "example": "The baby can suck milk from the bottle."}, {"en": "equivalent to", "zh": "相当于", "example": "One meter is equivalent to 100 centimeters."}, {"en": "in the presence of", "zh": "当着…的面", "example": "They signed the paper in the presence of a witness."}, {"en": "take responsibility for", "zh": "对…负责", "example": "We must take responsibility for our choices."}, {"en": "make sacrifices", "zh": "作出牺牲", "example": "Parents often make sacrifices for their children."}, {"en": "get away with", "zh": "逃脱惩罚", "example": "You cannot get away with cheating."}, {"en": "typical of", "zh": "是…的典型做法", "example": "It is typical of him to arrive early."}, {"en": "figure out", "zh": "弄明白", "example": "I cannot figure out this question."}, {"en": "moved on to", "zh": "接着转到", "example": "She studied in New York and then moved on to Yale."}, {"en": "try out", "zh": "尝试", "example": "You can try out this new app."}], "translations": [{"zh": "随着旅游需求增长，许多年轻人不再满足于传统观光。", "en": "As travel demand grows, many young people are no longer happy with traditional sightseeing."}, {"zh": "他们把打工度假看作一种新的海外旅行方式。", "en": "They see working holidays as a new way to travel abroad."}, {"zh": "当地的临时工作能帮助他们支付旅行费用，并接触当地文化。", "en": "Local temporary jobs help them pay for travel and learn about local culture."}, {"zh": "与普通游客不同，他们能更深入地体验外国生活。", "en": "Unlike regular tourists, they can experience life in another country more deeply."}, {"zh": "这种旅行方式也给年轻人宝贵的自我提升机会。", "en": "This way of travel also gives young people a valuable chance to improve themselves."}, {"zh": "中国的家庭观念与文化传统有关。", "en": "Chinese ideas about family are linked to cultural traditions."}, {"zh": "和睦的大家庭曾让人羡慕。过去四代同堂并不少见。", "en": "A happy extended family was once something people admired. In the past, four generations often lived together."}, {"zh": "由于这个传统，许多年轻人婚后继续与父母同住。", "en": "Because of this tradition, many young people used to live with their parents after marriage."}, {"zh": "今天，这个传统正在改变。住房条件改善后，越来越多年轻夫妇选择与父母分开住。", "en": "Today, this tradition is changing. As housing improves, more young couples choose to live apart from their parents."}, {"zh": "但他们的联系仍然很密切。许多老人仍帮着照看孙辈。", "en": "But they are still close. Many older people still help look after their grandchildren."}, {"zh": "年轻夫妇也抽时间探望父母，特别是在春节和中秋节等重要节日。", "en": "Young couples also make time to visit their parents, especially at festivals like the Spring Festival and the Mid-Autumn Festival."}], "reading": [{"title": "第一篇  冒名顶替综合征", "intro": "认文章  People who systematically underestimate themselves …", "q": "46. What do we learn from the passage about people who suffer from the so-called Impostor Phenomenon?", "options": ["A) They systematically underestimate their chance of success.", "B) They tend to attribute their achievements to good fortune.", "C) They seem to live in constant fear of being deceived.", "D) They generally rely on luck and chance for success."], "answer": 1}, {"title": "第一篇  冒名顶替综合征", "intro": "认文章  People who systematically underestimate themselves …", "q": "47. What do people with a healthy amount of reflection and self-doubt tend to do?", "options": ["A) Credit all their successes to hard work.", "B) Strive hard to perfect their skills.", "C) Refrain from acting on impulse.", "D) Deliver a better performance."], "answer": 2}, {"title": "第一篇  冒名顶替综合征", "intro": "认文章  People who systematically underestimate themselves …", "q": "48. What do Impostor Phenomenon sufferers often do according to psychologists from Martin Luther University Halle-Wittenberg?", "options": ["A) Attribute their accomplishments to others.", "B) Deny their actual measured intelligence.", "C) Claim to have confidence in their own abilities.", "D) Mark down their objectively rated performance."], "answer": 3}, {"title": "第一篇  冒名顶替综合征", "intro": "认文章  People who systematically underestimate themselves …", "q": "49. What happens when a person permanently underestimates their own abilities?", "options": ["A) They will focus their attention on external factors.", "B) They will be fearful of potential consequences.", "C) They will count on good fortune for success.", "D) They will keep improving their own skills."], "answer": 1}, {"title": "第一篇  冒名顶替综合征", "intro": "认文章  People who systematically underestimate themselves …", "q": "50. What did US psychologists Pauline Clance and Suzanne Imes say about Impostor Phenomenon sufferers?", "options": ["A) They are more liable to have depression.", "B) They seldom realise their potential fully.", "C) They will develop mental illnesses.", "D) They will pay higher prices one day."], "answer": 0}, {"title": "第二篇  日本青年打工度假", "intro": "认文章  In Australia, working holiday makers (WHMs) …", "q": "26. Many young Japanese’s main purpose of taking a working holiday is to _____.", "options": ["A) settle down in their imagined West", "B) seek employment in Australian companies", "C) improve their English and discover themselves", "D) have a better chance of finding better jobs in Japan"], "answer": 3}, {"title": "第二篇  日本青年打工度假", "intro": "认文章  In Australia, working holiday makers (WHMs) …", "q": "27. Why is it difficult to find cosmopolitan jobs in Japan, according to the passage?", "options": ["A) The Japanese culture doesn’t support the Western sense of self.", "B) The job market is too small to have more jobs than it can offer.", "C) The requirement for excellent English skills is not easy to meet.", "D) The number of people seeking these jobs is increasing rapidly."], "answer": 2}, {"title": "第二篇  日本青年打工度假", "intro": "认文章  In Australia, working holiday makers (WHMs) …", "q": "28. Why do returned working holiday makers feel frustrated when looking for jobs?", "options": ["A) Most jobs available don’t really need English.", "B) They are still not qualified for their desired jobs.", "C) Most of them can only work in local businesses.", "D) They need more experience working in Japan."], "answer": 1}, {"title": "第二篇  日本青年打工度假", "intro": "认文章  In Australia, working holiday makers (WHMs) …", "q": "29. What do employers think of returned working holiday makers?", "options": ["A) They have more qualifications than companies require.", "B) They have no work-related skills for jobs in business.", "C) They don’t know their English still needs improving.", "D) They focus their job search too narrowly on companies."], "answer": 1}, {"title": "第二篇  日本青年打工度假", "intro": "认文章  In Australia, working holiday makers (WHMs) …", "q": "30. The major problem with most returned working holiday makers is _____.", "options": ["A) there’s a mismatch between their hope and employers’ needs", "B) they really don’t know what they can offer to companies", "C) their English skills still have not reached an advanced level", "D) they can’t predict the job market’s open-ended possibilities"], "answer": 0}, {"title": "第三篇  美国人的闲聊", "intro": "认文章  “How’s it going?” I ask the barista …", "q": "26. What is the key ritual of American life the author discusses in this passage?", "options": ["A) Making friendly small talk.", "B) Tipping a service worker.", "C) Reading over a cup of coffee.", "D) Saying nice words about the service."], "answer": 0}, {"title": "第三篇  美国人的闲聊", "intro": "认文章  “How’s it going?” I ask the barista …", "q": "27. Why did the author think his American friend was intellectually dishonest?", "options": ["A) His friend considered him rude while he thought he was friendly.", "B) He thought his friend wasn’t really interested in what he praised.", "C) He was surprised that his friend had always talked behind his back.", "D) He discovered that his friend lied about what brand of shirt he wore."], "answer": 1}, {"title": "第三篇  美国人的闲聊", "intro": "认文章  “How’s it going?” I ask the barista …", "q": "28. For years when it was his turn in line to order coffee, the author felt _____.", "options": ["A) excited", "B) tired", "C) guilty", "D) awkward"], "answer": 3}, {"title": "第三篇  美国人的闲聊", "intro": "认文章  “How’s it going?” I ask the barista …", "q": "29. Why does the author feel depressed on a day that he doesn’t spend money?", "options": ["A) He lives in a country with much to buy.", "B) He hopes to keep up with the Joneses.", "C) He has no opportunity to talk to people.", "D) He needs to go to buy coffee for energy."], "answer": 2}, {"title": "第三篇  美国人的闲聊", "intro": "认文章  “How’s it going?” I ask the barista …", "q": "30. What does the author mean, in the first sentence of the last paragraph, by saying “it becomes second nature to you”?", "options": ["A) It becomes easy and obvious to you.", "B) It becomes much less natural to you.", "C) It becomes foreign and strange to you.", "D) It becomes no longer interesting to you."], "answer": 0}]};
+const modes=['单词配对','词组填空','翻译背诵','阅读练习','错题复习'];
+const sets=[data.vocab,data.phrases,data.translations,data.reading];
+const all=sets.flatMap((a,m)=>a.map((x,i)=>({m,i,x,id:m+'-'+i})));
+let state={known:{},wrong:{}};
+try{const saved=JSON.parse(localStorage.getItem('exam-back-v1'));if(saved&&saved.known&&saved.wrong)state=saved}catch(e){}
+function save(){try{localStorage.setItem('exam-back-v1',JSON.stringify(state))}catch(e){}}
+let mode=0,pos=0,flip=false,answered=false,reviewIndex=0,reviewList=[];
+let matchOrder=[], selected=null, matched=new Set(), matchMessage='';
+let wordBanks={};
+function phraseChoice(item){
+ const x=item.x, group=Math.floor(item.i/3), start=group*3;
+ if(!wordBanks[group]){
+  const bank=data.phrases.slice(start,start+3).map(p=>p.en);
+  for(let k=0;bank.length<4;k++){const term=data.phrases[(start+3+k)%data.phrases.length].en;if(!bank.includes(term))bank.push(term)}
+  for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]]}
+  wordBanks[group]=bank
+ }
+ add(screen,el('h2','选词填空'),el('p','第 '+(group+1)+' 组 · 本组第 '+(item.i%3+1)+' 题 · 从共同选项中选择。','hint'));
+ const bank=wordBanks[group], example=x.example.replace(x.en,'________');
+ add(screen,el('p',example,'sentence'));
+ const opts=el('div',undefined,'options'),feedback=el('p','','feedback');
+ const advance=btn('下一题',next,'primary hidden');
+ bank.forEach((term,i)=>{
+  const b=btn(String.fromCharCode(65+i)+') '+term,()=>{
+   if(answered)return;answered=true;const ok=term===x.en;mark(item.id,ok);
+   [...opts.children].forEach((v,j)=>{v.disabled=true;if(bank[j]===x.en)v.classList.add('correct')});
+   if(!ok)b.classList.add('wrong');
+   feedback.textContent=ok?'答对了':'正确答案　'+x.en+' · '+x.zh;
+   feedback.className='feedback '+(ok?'good':'bad');advance.classList.remove('hidden')
+  });add(opts,b)
+ });
+ add(screen,opts,feedback,advance)
+}
+function clearMatch(){matchOrder=[];selected=null;matched=new Set();matchMessage=''}
+const screen=document.getElementById('screen');
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}
+function btn(txt,fn,cls){const b=el('button',txt,cls);b.onclick=fn;return b}
+function add(parent,...items){items.forEach(e=>parent.appendChild(e))}
+function stats(){const n=Object.keys(state.known).length;const w=Object.keys(state.wrong).length;
+ const box=document.getElementById('stats');box.replaceChildren(el('span','已掌握 '+n+' / '+all.length),el('span','待复习 '+w));
+ document.getElementById('bar').style.width=(n/all.length*100)+'%'}
+function mark(id,ok){if(ok){state.known[id]=true;delete state.wrong[id]}else{state.wrong[id]=true;delete state.known[id]}save();stats()}
+function list(){return mode===4?reviewList:all.filter(a=>a.m===mode)}
+function change(m){mode=m;pos=0;flip=false;answered=false;reviewIndex=0;clearMatch();
+ if(m===1)wordBanks={};
+ if(m===4)reviewList=all.filter(a=>state.wrong[a.id]);render()}
+function next(){pos++;flip=false;answered=false;clearMatch();render()}
+function matching(){
+ const groups=Math.ceil(data.vocab.length/4);
+ if(pos>=groups){add(screen,el('h2','单词配对完成'),btn('再练一轮',()=>{pos=0;clearMatch();render()},'primary'));return}
+ const group=data.vocab.slice(pos*4,pos*4+4);
+ if(!matchOrder.length){matchOrder=group.map((_,i)=>i);
+  for(let i=matchOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[matchOrder[i],matchOrder[j]]=[matchOrder[j],matchOrder[i]]}}
+ add(screen,el('h2','单词与英文释义配对'),el('p','第 '+(pos+1)+' / '+groups+' 组 · 先点单词，再点对应的英文释义。','hint'));
+ const grid=el('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin:14px 0';
+ const left=el('div',undefined,'options'),right=el('div',undefined,'options');
+ group.forEach((x,i)=>{
+  const b=btn(x.en,()=>{selected=i;matchMessage='';render()},selected===i?'active':'');
+  if(matched.has(i)){b.disabled=true;b.classList.add('correct')}add(left,b)
+ });
+ matchOrder.forEach(i=>{
+  const b=btn(group[i].tip,()=>{if(selected===null){matchMessage='请先选择左侧单词。';render();return}
+   const id='0-'+(pos*4+selected);
+   if(selected===i){matched.add(i);mark(id,true);matchMessage='配对正确　'+group[i].en;selected=null}
+   else{mark(id,false);matchMessage='再试一次　'+group[selected].en+' = '+group[selected].zh}
+   render()
+  });
+  b.style.textAlign='left';if(matched.has(i)){b.disabled=true;b.classList.add('correct')}add(right,b)
+ });
+ add(grid,left,right);add(screen,grid,el('p',matchMessage,'feedback'));
+ if(matched.size===group.length)add(screen,btn('下一组',next,'primary'));
+}
+function render(){
+ stats();const nav=document.getElementById('nav');nav.replaceChildren();
+ modes.forEach((m,i)=>nav.append(btn(m,()=>change(i),i===mode?'active':'')));
+ screen.replaceChildren();if(mode===0){matching();return}const arr=list();
+ if(!arr.length||pos>=arr.length){
+  add(screen,el('h2',mode===4?'错题复习完成':'本轮完成'),el('p',mode===4?'可以返回其他模块继续练习。':'可以再练一轮，或去错题复习。'),
+  btn('再来一轮',()=>{pos=0;flip=false;answered=false;if(mode===4)reviewList=all.filter(a=>state.wrong[a.id]);render()},'primary'));return;
+ }
+ const item=arr[pos],x=item.x,m=item.m;
+ add(screen,el('span',modes[m]+' · '+(pos+1)+' / '+arr.length,'tag'));
+ if(m===0||m===2){
+  add(screen,el('h2',m===0?'单词闪卡':'逐句翻译'));
+  const card=el('div',undefined,'card');
+  if(m===0){add(card,el('div',flip?x.zh:x.en,flip?'meaning':'word'));if(flip)add(card,el('p',x.tip,'hint'))}
+  else{add(card,el('p',x.zh,'sentence'));if(flip)add(card,el('p',x.en,'meaning'))}
+  add(screen,card,btn(flip?'收起答案':'翻面看答案',()=>{flip=!flip;render()},'primary'));
+  const actions=el('div',undefined,'actions');
+  add(actions,btn('还没记住',()=>{mark(item.id,false);next()}),btn('已经记住',()=>{mark(item.id,true);next()}),btn('跳过',next));add(screen,actions);
+  add(screen,el('p','先自己说出答案，再翻面核对。','hint'));
+ }else if(m===1){
+  phraseChoice(item);return;
+  add(screen,el('h2','词组填空'),el('p','提示　'+x.zh,'meaning'));
+  const escaped=x.en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const example=x.example.replace(new RegExp(escaped,'i'),'________');
+  add(screen,el('p',example,'sentence'));
+  const input=el('input');input.type='text';input.placeholder='输入英文词组';input.autocomplete='off';
+  const feedback=el('p','', 'feedback');
+  function check(){if(answered)return;const norm=s=>s.toLowerCase().trim().replace(/\s+/g,' ');
+   if(!input.value.trim())return;const ok=norm(input.value)===norm(x.en);answered=true;mark(item.id,ok);
+   feedback.textContent=ok?'答对了':'正确答案　'+x.en;feedback.className='feedback '+(ok?'good':'bad');input.disabled=true;advance.classList.remove('hidden')}
+  const advance=btn('下一题',next,'primary hidden');input.onkeydown=e=>{if(e.key==='Enter'){if(answered)next();else check()}};
+  add(screen,input,btn('核对',check,'primary'),feedback,advance);
+ }else{
+  add(screen,el('h2',x.title),el('p',x.intro,'hint'),el('p',x.q,'sentence'));
+  const opts=el('div',undefined,'options'),feedback=el('p','','feedback');
+  const advance=btn('下一题',next,'primary hidden');
+  x.options.forEach((o,i)=>{const b=btn(o,()=>{if(answered)return;answered=true;const ok=i===x.answer;mark(item.id,ok);
+   [...opts.children].forEach((v,j)=>{v.disabled=true;if(j===x.answer)v.classList.add('correct')});
+   if(!ok)b.classList.add('wrong');feedback.textContent=ok?'答对了':'正确选项　'+x.options[x.answer];feedback.className='feedback '+(ok?'good':'bad');advance.classList.remove('hidden')});add(opts,b)});
+  add(screen,opts,feedback,advance);
+ }
+}
+document.getElementById('reset').onclick=()=>{if(confirm('清除本浏览器保存的掌握和错题记录？')){state={known:{},wrong:{}};save();change(mode)}};
+render();
+</script></body></html>
