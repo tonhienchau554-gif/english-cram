@@ -37,6 +37,7 @@ function save(){try{localStorage.setItem('exam-back-v1',JSON.stringify(state))}c
 let mode=0,pos=0,flip=false,answered=false,reviewIndex=0,reviewList=[];
 let matchOrder=[], selected=null, matched=new Set(), matchMessage='';
 let wordBanks={};
+let viewMem={};   // 各模块离开时的进度，切走再切回不会被清零
 function phraseChoice(item){
  const x=item.x, group=Math.floor(item.i/3), start=group*3;
  if(!wordBanks[group]){
@@ -71,9 +72,19 @@ function stats(){const n=Object.keys(state.known).length;const w=Object.keys(sta
  document.getElementById('bar').style.width=(n/all.length*100)+'%'}
 function mark(id,ok){if(ok){state.known[id]=true;delete state.wrong[id]}else{state.wrong[id]=true;delete state.known[id]}save();stats()}
 function list(){return mode===4?reviewList:all.filter(a=>a.m===mode)}
-function change(m){mode=m;pos=0;flip=false;answered=false;reviewIndex=0;clearMatch();
- if(m===1)wordBanks={};
- if(m===4)reviewList=all.filter(a=>state.wrong[a.id]);render()}
+function snapshotView(){return {pos:pos,flip:flip,answered:answered,order:matchOrder.slice(),sel:selected,matched:new Set(matched),msg:matchMessage}}
+function restoreView(){
+ const s=viewMem[mode];
+ if(!s){pos=0;flip=false;answered=false;clearMatch();return}
+ pos=s.pos;flip=s.flip;answered=s.answered;matchOrder=s.order.slice();selected=s.sel;matched=new Set(s.matched);matchMessage=s.msg}
+function change(m){if(m===mode)return;
+ if(!viewMem)viewMem={};
+ viewMem[mode]=snapshotView();
+ mode=m;reviewIndex=0;
+ if(m===4)reviewList=all.filter(a=>state.wrong[a.id]);
+ restoreView();
+ if(m===4&&pos>=reviewList.length)pos=0;
+ render()}
 function next(){pos++;flip=false;answered=false;clearMatch();render()}
 function matching(){
  const groups=Math.ceil(data.vocab.length/4);
@@ -142,6 +153,6 @@ function render(){
   add(screen,opts,feedback,advance);
  }
 }
-document.getElementById('reset').onclick=()=>{if(confirm('清除本浏览器保存的掌握和错题记录？')){state={known:{},wrong:{}};save();change(mode)}};
+document.getElementById('reset').onclick=()=>{if(confirm('清除本浏览器保存的掌握和错题记录？')){state={known:{},wrong:{}};save();viewMem={};reviewList=[];pos=0;flip=false;answered=false;clearMatch();render()}};
 render();
 </script></body></html>
