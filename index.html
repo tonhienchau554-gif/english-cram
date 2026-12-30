@@ -39,6 +39,15 @@ const all=sets.flatMap((a,m)=>a.map((x,i)=>({m,i,x,id:m+'-'+i})));
 let state={known:{},wrong:{}};
 try{const saved=JSON.parse(localStorage.getItem('exam-back-v1'));if(saved&&saved.known&&saved.wrong)state=saved}catch(e){}
 function save(){try{localStorage.setItem('exam-back-v1',JSON.stringify(state))}catch(e){}}
+let player=null,lastSay='';
+function fallbackSay(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.9;s.speak(u)}catch(e){}}
+function speak(t){if(!t)return;lastSay=t;
+ try{
+  if(!player){player=new Audio();player.preload='auto';player.onerror=()=>fallbackSay(lastSay)}
+  player.pause();player.currentTime=0;
+  player.src='https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(t)+'&spd=3&source=web';
+  const p=player.play();if(p&&p.catch)p.catch(()=>fallbackSay(lastSay));
+ }catch(e){fallbackSay(lastSay)}}
 let mode=0,pos=0,flip=false,answered=false,reviewIndex=0,reviewList=[];
 let matchOrder=[], selected=null, matched=new Set(), matchMessage='';
 let wordBanks={};
@@ -56,16 +65,17 @@ function phraseChoice(item){
  add(screen,el('p',example,'sentence'));
  const opts=el('div',undefined,'options'),feedback=el('p','','feedback');
  const advance=btn('下一题',next,'primary hidden');
+ const say=btn('🔊 听发音',()=>speak(x.en),'hidden');
  bank.forEach((term,i)=>{
   const b=btn(String.fromCharCode(65+i)+') '+term,()=>{
    if(answered)return;answered=true;const ok=term===x.en;mark(item.id,ok);
    [...opts.children].forEach((v,j)=>{v.disabled=true;if(bank[j]===x.en)v.classList.add('correct')});
    if(!ok)b.classList.add('wrong');
    feedback.textContent=ok?'答对了':'正确答案　'+x.en+' · '+x.zh;
-   feedback.className='feedback '+(ok?'good':'bad');advance.classList.remove('hidden')
+   feedback.className='feedback '+(ok?'good':'bad');advance.classList.remove('hidden');say.classList.remove('hidden')
   });add(opts,b)
  });
- add(screen,opts,feedback,advance)
+ add(screen,opts,feedback,say,advance)
 }
 function clearMatch(){matchOrder=[];selected=null;matched=new Set();matchMessage=''}
 const screen=document.getElementById('screen');
@@ -97,11 +107,11 @@ function matching(){
  const group=data.vocab.slice(pos*4,pos*4+4);
  if(!matchOrder.length){matchOrder=group.map((_,i)=>i);
   for(let i=matchOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[matchOrder[i],matchOrder[j]]=[matchOrder[j],matchOrder[i]]}}
- add(screen,el('h2','单词与英文释义配对'),el('p','第 '+(pos+1)+' / '+groups+' 组 · 先点单词，再点对应的英文释义。','hint'));
+ add(screen,el('h2','单词与英文释义配对'),el('p','第 '+(pos+1)+' / '+groups+' 组 · 先点单词（会朗读），再点对应的英文释义。','hint'));
  const grid=el('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin:14px 0';
  const left=el('div',undefined,'options'),right=el('div',undefined,'options');
  group.forEach((x,i)=>{
-  const b=btn(x.en,()=>{selected=i;matchMessage='';render()},selected===i?'active':'');
+  const b=btn(x.en,()=>{speak(x.en);selected=i;matchMessage='';render()},selected===i?'active':'');
   if(matched.has(i)){b.disabled=true;b.classList.add('correct')}add(left,b)
  });
  matchOrder.forEach(i=>{
