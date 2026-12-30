@@ -40,12 +40,13 @@ let state={known:{},wrong:{}};
 try{const saved=JSON.parse(localStorage.getItem('exam-back-v1'));if(saved&&saved.known&&saved.wrong)state=saved}catch(e){}
 function save(){try{localStorage.setItem('exam-back-v1',JSON.stringify(state))}catch(e){}}
 let player=null,lastSay='';
+const AUD={"drifted along aimlessly":"https://aka.doubaocdn.com/s/PDxj8JVOQe","moved on to":"https://aka.doubaocdn.com/s/Fjxw6dYdFE"};
 function fallbackSay(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.9;s.speak(u)}catch(e){}}
 function speak(t){if(!t)return;lastSay=t;
  try{
   if(!player){player=new Audio();player.preload='auto';player.onerror=()=>fallbackSay(lastSay)}
   player.pause();player.currentTime=0;
-  player.src='https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(t)+'&spd=3&source=web';
+  player.src=AUD[t]||('https://dict.youdao.com/dictvoice?type=1&audio='+encodeURIComponent(t));
   const p=player.play();if(p&&p.catch)p.catch(()=>fallbackSay(lastSay));
  }catch(e){fallbackSay(lastSay)}}
 let mode=0,pos=0,flip=false,answered=false,reviewIndex=0,reviewList=[];
