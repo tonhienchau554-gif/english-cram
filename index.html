@@ -72,7 +72,7 @@ function phraseChoice(item){
    if(answered)return;answered=true;const ok=term===x.en;mark(item.id,ok);
    [...opts.children].forEach((v,j)=>{v.disabled=true;if(bank[j]===x.en)v.classList.add('correct')});
    if(!ok)b.classList.add('wrong');
-   feedback.textContent=ok?'答对了':'正确答案　'+x.en+' · '+x.zh;
+   feedback.textContent=ok?'答对了　'+x.en+' · '+x.zh:'正确答案　'+x.en+' · '+x.zh;
    feedback.className='feedback '+(ok?'good':'bad');advance.classList.remove('hidden');say.classList.remove('hidden')
   });add(opts,b)
  });
@@ -118,7 +118,7 @@ function matching(){
  matchOrder.forEach(i=>{
   const b=btn(group[i].tip,()=>{if(selected===null){matchMessage='请先选择左侧单词。';render();return}
    const id='0-'+(pos*4+selected);
-   if(selected===i){matched.add(i);mark(id,true);matchMessage='配对正确　'+group[i].en;selected=null}
+   if(selected===i){matched.add(i);mark(id,true);matchMessage='配对正确　'+group[i].en+' · '+group[i].zh;selected=null}
    else{mark(id,false);matchMessage='再试一次　'+group[selected].en+' = '+group[selected].zh}
    render()
   });
@@ -156,7 +156,7 @@ function render(){
   const feedback=el('p','', 'feedback');
   function check(){if(answered)return;const norm=s=>s.toLowerCase().trim().replace(/\s+/g,' ');
    if(!input.value.trim())return;const ok=norm(input.value)===norm(x.en);answered=true;mark(item.id,ok);
-   feedback.textContent=ok?'答对了':'正确答案　'+x.en;feedback.className='feedback '+(ok?'good':'bad');input.disabled=true;advance.classList.remove('hidden')}
+   feedback.textContent=ok?'答对了　'+x.en+' · '+x.zh:'正确答案　'+x.en;feedback.className='feedback '+(ok?'good':'bad');input.disabled=true;advance.classList.remove('hidden')}
   const advance=btn('下一题',next,'primary hidden');input.onkeydown=e=>{if(e.key==='Enter'){if(answered)next();else check()}};
   add(screen,input,btn('核对',check,'primary'),feedback,advance);
  }else{
