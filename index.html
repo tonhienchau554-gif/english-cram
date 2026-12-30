@@ -125,7 +125,7 @@ function matching(){
   b.style.textAlign='left';if(matched.has(i)){b.disabled=true;b.classList.add('correct')}add(right,b)
  });
  add(grid,left,right);add(screen,grid,el('p',matchMessage,'feedback'));
- if(matched.size===group.length)add(screen,btn('下一组',next,'primary'));
+ if(matched.size===group.length){add(screen,el('h2','本组单词与释义'));group.forEach(x=>add(screen,el('p',x.en+' · '+x.zh)));add(screen,btn('下一组',next,'primary'))}
 }
 function render(){
  stats();const nav=document.getElementById('nav');nav.replaceChildren();
