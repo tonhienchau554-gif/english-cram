@@ -62,21 +62,23 @@ function phraseChoice(item){
   wordBanks[group]=bank
  }
  add(screen,el('h2','选词填空'),el('p','第 '+(group+1)+' 组 · 本组第 '+(item.i%3+1)+' 题 · 从共同选项中选择。','hint'));
- const bank=wordBanks[group], example=x.example.replace(x.en,'________');
+ const bank=wordBanks[group], groupItems=data.phrases.slice(start,start+Math.min(3,data.phrases.length-start)), isLast=item.i===start+groupItems.length-1, example=x.example.replace(x.en,'________');
  add(screen,el('p',example,'sentence'));
  const opts=el('div',undefined,'options'),feedback=el('p','','feedback');
  const advance=btn('下一题',next,'primary hidden');
  const say=btn('🔊 听发音',()=>speak(x.en),'hidden');
+ const sumBox=el('div','');
  bank.forEach((term,i)=>{
   const b=btn(String.fromCharCode(65+i)+') '+term,()=>{
    if(answered)return;answered=true;const ok=term===x.en;mark(item.id,ok);
    [...opts.children].forEach((v,j)=>{v.disabled=true;if(bank[j]===x.en)v.classList.add('correct')});
    if(!ok)b.classList.add('wrong');
    feedback.textContent=ok?'答对了　'+x.en+' · '+x.zh:'正确答案　'+x.en+' · '+x.zh;
-   feedback.className='feedback '+(ok?'good':'bad');advance.classList.remove('hidden');say.classList.remove('hidden')
+   feedback.className='feedback '+(ok?'good':'bad');advance.classList.remove('hidden');say.classList.remove('hidden');
+   if(isLast){sumBox.appendChild(el('h2','本组短语与释义'));groupItems.forEach(y=>sumBox.appendChild(el('p',y.en+' · '+y.zh)))}
   });add(opts,b)
  });
- add(screen,opts,feedback,say,advance)
+ add(screen,opts,feedback,say,sumBox,advance)
 }
 function clearMatch(){matchOrder=[];selected=null;matched=new Set();matchMessage=''}
 const screen=document.getElementById('screen');
